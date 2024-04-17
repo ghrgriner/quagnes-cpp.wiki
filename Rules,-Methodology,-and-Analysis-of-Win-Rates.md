@@ -102,7 +102,7 @@ piles. We refer to these as:
 ## *Down-Color* and *Up-Color* variants
 Among this group, the primary variant of interest is *Down-Color-None*,
 which corresponds to the game as played on AisleRiot, which is where we
-became interested in the game. We verified the rules on 
+became interested in the game. We verified the rules on
 AisleRiot version 3.22.23.
 
 The first variation from the Dalton rules is that cards are dealt face-down
@@ -133,19 +133,18 @@ of all possible moves:
 
 1. When moving to an empty pile is not allowed, if the highest rank card
 (e.g., a king if the base card is an ace) is placed in a tableau pile below
-a lower card
-of the same suit, the lower card can never be moved from the pile. This is
-detected as soon as the king is placed. Therefore, some games can be
-determined to be not winnable by examining only the starting layout. Note
-while this optimization improves run time, it is not possible to determine
-the maximum possible score if a branch is terminated for this reason. This
-concept can be extended by noting that if the king of clubs blocks the
-queen of hearts and the king of hearts blocks the queen of clubs, the game
-is also unwinnable. In general, we define after each deal a four vertex
-graph (one vertex for each suit), where an edge denotes which suits are
-blocked by the suit corresponding to the vertex. The state is not winnable
-if a cycle exists in the graph. This only needs to be checked after a deal.
-Users can disable this optimization with an input parameter.
+a lower card of the same suit, the lower card can never be moved from the
+pile. This is detected as soon as the king is placed. Therefore, some games
+can be determined to be not winnable by examining only the starting layout.
+Note while this optimization improves run time, it is not possible to
+determine the maximum possible score if a branch is terminated for this
+reason. This concept can be extended by noting that if the king of clubs
+blocks the queen of hearts and the king of hearts blocks the queen of clubs,
+the game is also unwinnable. In general, we define after each deal a
+four-vertex graph (one vertex for each suit), where an edge denotes which
+suits are blocked by the suit corresponding to the vertex. The state is not
+winnable if a cycle exists in the graph. This only needs to be checked after
+a deal. Users can disable this optimization with an input parameter.
 
 2. A card is immediately placed on a foundation if its rank is no more than
 the rank of the top foundation card of the same color suit plus two. For
@@ -156,21 +155,20 @@ immediately play the nine of clubs to the foundation as it might be
 needed in the tableau to move the eight of spades.
 
 3. We track states that we have already determined to be not winnable in
-a set (which was call the 'losing states set'). For example, suppose the
+a set (which we call the 'losing states set'). For example, suppose the
 initial state has two possible moves: M1) move a card from pile 1 to 2;
 M2) move a card from pile 4 to 5. Once we determine the sequence M1 → M2
 is not winnable, there is no need to check the sequence M2 → M1, as they
-both result in the same state. The user can specify when to disable
-the losing states set based on the number of cards left in the stock.
-Use of this parameter might be necessary as the size of this set can
-exhaust the memory for rules that allow many move possibilities. The
-state stored is the number of cards left in the stock and the
-arrangements of cards in the tableau. No information is stored about how
-the state was reached.
+both result in the same state. The user can specify when to disable the
+losing states set based on the number of cards left in the stock. Use of
+this parameter might be necessary as the size of this set can exhaust the
+memory for rules that allow many move possibilities. The state stored is
+the number of cards left in the stock and the arrangements of cards in the
+tableau. No information is stored about how the state was reached.
 
 4. When use of the losing state set is disabled, we employ other
 optimizations to reduce the search space. We track for each pile the last
-move depth (ie, the number of plays since the start of the game the pile
+move depth (i.e., the number of plays since the start of the game the pile
 was last involved in a move between tableau piles), the number of cards
 moved, whether the pile was moved from or to, and whether the bottom card
 in the moved pile could be played to the foundation at the time of the move.
@@ -188,7 +186,7 @@ determine whether a move can be played.
 
 5. To prevent infinite loops, we use a set that stores the game state
 (number of cards in the stock and arrangement of cards in the tableau)
-for the current path through the game (ie, removing states from the set
+for the current path through the game (i.e., removing states from the set
 when moves are undone). This is disabled if runs cannot be split and
 moves to empty tableau piles are not allowed, as loops cannot occur under
 this combination of parameter settings.
@@ -202,8 +200,9 @@ stores information about the starting state, such as the cards in the
 foundation, the arrangement of cards in the tableau, and the number of cards
 left in the stock. When a move is performed or undone, the state object is
 updated in place based on the move information. Initial testing found this
-implementation to be about 5–7 times faster than using a stack of state objects,
-although this hasn't been retested after the addition of other optimizations.
+implementation to be about 5–7 times faster than using a stack of state
+objects, although this hasn't been retested after the addition of other
+optimizations.
 
 7. If there are multiple empty columns in the tableau that cannot be
 covered by a future deal, then it doesn't matter which column is played
@@ -212,23 +211,37 @@ that moves the entirety of one column to a different empty column when
 both columns cannot be covered by a future deal.
 
 8. When moves to empty piles allow zero or multiple cards, we reduce the
-space of moves to consider when the stock is empty or near empty (without
-changing the win possibility or maximum score that can be attained). In
-these rules, we use the term 'top card' to describe the highest-rank card
-in the pile being moved and 'same-color top card' to be the card with equal
-rank in the same-color suit. The rules are: (a) when moving runs by suit,
-we never split a run between same-suit cards when the stock is empty;
-(b) we never split a run between same-suit cards when neither pile can be
-covered by a future deal and the same-color top card is in the foundation;
-(c) when the stock is empty, we force a move onto a card of the same suit
-where possible when we know the target pile cannot be needed to move the
-same-color top card (ie, the same-color top card is already in the
-foundation or in same-suit sequence or the card one rank higher than the
-same-color top card is already exposed at the bottom of a pile); (d) when
-the stock is empty, we force a move to the foundation if the card being
-moved cannot be needed as a target to be moved onto (ie, if the card in the
-same-color suit that is one rank lower is already in the foundation or in
-same-suit sequence).
+space of moves to consider when the stock is empty (without changing the
+win possibility or maximum score that can be attained). In these rules, we
+use the term 'top card' to describe the highest-rank card in the pile being
+moved and 'last card' to describe the lowest-rank card in the pile being
+moved and 'same-color top card' and 'same-color last card' to be the cards
+with equal rank in the same-color suit. The rules are: (a) when moving runs
+by suit, we never split a run between same-suit cards when the card below
+the same-color last card is in the foundation or able to be forced to the
+foundation, as defined in (d); (b) we never split a run between same-suit
+cards when runs are moved by color; (c) we always move onto a card of the
+same suit when we know the target pile cannot be needed to move the
+same-color top card (i.e., [i] the same-color top card is already in the
+foundation, [ii] runs are moved by color and the same-color top card is
+already in same-suit sequence or [iii] runs are moved by color and the card
+one rank higher than the same-color top card is already exposed at the
+bottom of a pile or will be by the move); (d) we always move to the
+foundation if the card being moved cannot be needed as a target to be moved
+onto (i.e., if the card in the same-color suit that is two ranks lower is
+already in the foundation or the card in the same-color suit that is one
+rank lower is already in same-suit sequence).
+
+9. We always deal the last deal if the two cards being dealt can be
+immediately be moved to the foundation according to the first part of
+Optimization (8d) (i.e., for each card, the card in the same-color suit
+that is two ranks lower is already in the foundation).
+
+10. Piles that can no longer be covered by a deal are sorted before being
+saved in or checked against the set of losing states. That is, any
+permutation of piles that cannot be covered by a deal will lead to
+the same final score, so we order such piles according to the top card
+(or index when the pile is empty).
 
 Lastly, note that if win rate is the only output statistic of interest
 and results are being calculated for multiple rule sets, users can exploit
@@ -238,15 +251,19 @@ movable runs is not allowed is also winnable when splitting movable runs is
 allowed, when other parameter values are fixed.
 
 ## Statistical Analysis
-Ten thousand decks were simulated using this program version 1.0.0. We
+Ten thousand decks were simulated using this program version 1.1.0. We
 calculated the win rates and the 95% confidence intervals (95% CI)
 using the score (Wilson) method for the following rules:
 *Down-Color-None*, and the twelve rule variants for *Up-Color* and
 *Up-Suit* that use an empty pile rule of *None*, *HighRun*, and *AnyRun*
-with and without the *NoSplit* option. If a set of simulations consumed
-too much memory, the simulation was re-run setting a maximum number of
-states, and win rates were calculated assuming all incomplete
-simulations were losses and then again assuming all were wins.
+with and without the *NoSplit* option.
+
+If a set of simulations consumed or was expected to consume too much memory,
+the simulation was first run setting a maximum number of states. If the
+simulation did not complete and the same simulation resulted in a win when
+disallowing the split of movable runs, the incomplete result was changed
+to a win. The other incomplete games were rerun with no maximum states
+threshold and were stopped when memory use became too high.
 
 For each set of rules, the mean (standard deviation) and maximum number
 of states examined were also reported. This statistic counts repeated
@@ -258,56 +275,50 @@ only when the rule for empty piles was *None*). A Chi-square test or Fisher
 exact test was used, as appropriate.
 
 All simulations were run using this C++ implementation of this program.
-The
-first thousand simulations for each rule variant were also run using 
-a Python implementation (`quagnes` package) on Python version 3.11.2,
-and the simulation
-result (win, loss, exceeded maximum states) and number of states examined
-were confirmed to match the C++ version. A laptop running 32-bit
-Debian GNU/Linux 12 with 8 gigabytes of RAM was used for the simulations.
-Statistical analyses were conducted in R version 4.2.2.
+A laptop running 32-bit Debian GNU/Linux 12 with 8 gigabytes of RAM was used
+for the simulations. Statistical analyses were conducted in R version 4.2.2.
 
 # Results
-High memory usage required the use of a maximum states threshold
-of 60 million states for *Up-Color-HighRun* and 5 million states for
-*Up-Color-AnyRun*. A lower threshold was used for the latter because
-memory usage was primarily due to the depth of the search tree rather
-than the size of the losing states set. The program could likely have
-been run with a higher threshold than 5 million, but the first 245
-games tested with a threshold of 40 million states found that the
-maximum states examined for completed games was 2.1 million.
+High memory usage had been observed during testing for *Up-Color-HighRun*, so
+an initial maximum states threshold of 120 million states was used for this
+rule set. Seven simulations did not finish at this threshold, two of which
+were set to wins as the same game was won when the rules did not allow
+splitting movable runs. Of the remaining five, two simulations finished when
+the maximum states threshold was removed (games 5912 and 9901) and the other
+three were stopped due to high memory use.
 
 The results of the simulations are shown in the table below.
 
-| Rule Variant               | Completed Simulations, (n) | Wins, n (% [95% CI]) [a] | P-value [b] | Mean (SD) States Examined (10^3) | Maximum States Examined (10^6) |
+| Rule Variant               | Completed Simulations, (n) | Wins, n (% [95% CI]) | P-value [a] | Mean (SD) States Examined (10^3) | Maximum States Examined (10^6) |
 | :------------------------- | :---------: | :-------------------------: | :-----: | :---------------: | :-----: |
-| *Down-Color-None*          |  10,000     | 99 (1.0% [0.8%, 1.2%])       | 0.40   | 45.8 (797.2)      | 42.2    |
-| *Up-Color-None*            |  10,000     | 113 (1.1% [0.9%, 1.4%])      | 0.03   | 49.0 (829.8)      | 42.1    |
-| *Up-Color-None-NoSplit*    |  10,000     | 45 (0.4% [0.3%, 0.6%])       | <.0001 | 12.8 (206.1)      | 9.8     |
-| *Up-Color-HighRun* [c]     |   9,956     | 4025 (40.4% [39.5%, 41.4%], 40.9% [39.9%, 41.8%]) | <.0001, <.0001 | 796.3 (5088.7)    | 60.0    |
-| *Up-Color-HighRun-NoSplit* |  10,000     | 3361 (33.6% [32.7%, 34.5%])  | <.0001 | 164.0 (1709.4)    | 125.4   |
-| *Up-Color-AnyRun* [d]      |   9,792     | 7698 (78.6% [77.8%, 79.4%], 80.7% [79.9%, 81.5%]) | <.0001, <.0001 | 186.3 (779.9)     | 5.0     |
-| *Up-Color-AnyRun-NoSplit*  |  10,000     | 7723 (77.2% [76.4%, 78.0%])  | <.0001 | 21.6 (254.8)      | 16.7    |
-| *Up-Suit-None*             |  10,000     | 42 (0.4% [0.3%, 0.6%])       | <.0001 | 8.8 (124.1)       | 4.8     |
-| *Up-Suit-None-NoSplit*     |  10,000     | 40 (0.4% [0.3%, 0.5%])       | <.0001 | 5.1 (68.8)        | 3.2     |
-| *Up-Suit-HighRun*          |  10,000     | 1454 (14.5% [13.9%, 15.2%])  | 0.92   | 183.0 (858.1)     | 29.1    |
-| *Up-Suit-HighRun-NoSplit*  |  10,000     | 1411 (14.1% [13.4%, 14.8%])  | 0.30   | 101.8 (434.1)     | 16.9    |
-| *Up-Suit-AnyRun*           |  10,000     | 6455 (64.5% [63.6%, 65.5%])  | 0.07   | 220.7 (2833.8)    | 188.7   |
-| *Up-Suit-AnyRun-NoSplit*   |  10,000     | 6384 (63.8% [62.9%, 64.8%])  | 0.69   | 54.2 (318.4)      | 15.5    |
+| *Down-Color-None*          |  10,000     | 99 (1.0% [0.8%, 1.2%])       | 0.40   | 35.8 (646.1)      | 33.6    |
+| *Up-Color-None*            |  10,000     | 113 (1.1% [0.9%, 1.4%])      | 0.03   | 38.7 (677.0)      | 33.6    |
+| *Up-Color-None-NoSplit*    |  10,000     | 45 (0.4% [0.3%, 0.6%])       | <.0001 | 12.8 (207.4)      | 9.8     |
+| *Up-Color-HighRun* [b]     |   9,997     | 4044 (40.5% [39.5%, 41.4%])  | <.0001 | 540.8 (5003.5)    | 134.3   |
+| *Up-Color-HighRun-NoSplit* |  10,000     | 3362 (33.6% [32.7%, 34.6%])  | <.0001 | 141.6 (1454.9)    | 104.0   |
+| *Up-Color-AnyRun*          |  10,000     | 7892 (78.9% [78.1%, 79.7%])  | <.0001 | 108.2 (1413.8)    | 91.8    |
+| *Up-Color-AnyRun-NoSplit*  |  10,000     | 7723 (77.2% [76.4%, 78.0%])  | <.0001 | 17.4 (160.2)      | 9.8     |
+| *Up-Suit-None*             |  10,000     | 42 (0.4% [0.3%, 0.6%])       | <.0001 | 10.7 (165.6)      | 8.0     |
+| *Up-Suit-None-NoSplit*     |  10,000     | 40 (0.4% [0.3%, 0.5%])       | <.0001 | 5.2 (74.5)        | 4.0     |
+| *Up-Suit-HighRun*          |  10,000     | 1466 (14.7% [14.0%, 15.4%])  | 0.67   | 222.0 (1041.0)    | 34.5    |
+| *Up-Suit-HighRun-NoSplit*  |  10,000     | 1411 (14.1% [13.4%, 14.8%])  | 0.30   | 101.8 (435.8)     | 17.6    |
+| *Up-Suit-AnyRun*           |  10,000     | 6473 (64.7% [63.8%, 65.7%])  | <.0001 | 201.8 (1863.2)    | 127.0   |
+| *Up-Suit-AnyRun-NoSplit*   |  10,000     | 6384 (63.8% [62.9%, 64.8%])  | 0.69   | 50.4 (290.2)      | 13.2    |
 
-[a] If not all simulations were completed, win rates and P-values are reported twice assuming first all incomplete simulations are losses and then assuming all incomplete simulations are wins.
+[a] P-value for comparison vs Masten results.
 
-[b] P-value for comparison vs Masten results.
-
-[c] Simulations stopped after 60,000,000 states examined.
-
-[d] Simulations stopped after 5,000,000 states examined.
+[b] Some simulations terminated due to high memory use. The win rates, 95% CI,
+and P-values are the same after rounding when assuming first all incomplete
+games are losses and then assuming all incomplete games are wins.
+For incomplete games, the maximum number of states of 120 million was used.
+This includes two initially incomplete games where a win was inferred due
+to the game being won under *Up-Color-HighRun-NoSplit* rules.
 
 # Discussion
 We found 1.1% of games were winnable under the *Up-Color-None* rules and
 1.0% of games were winnable under the *Down-Color-None* rules. For the
 former, the comparison to Masten's results gave a statistically significant
-difference at the 95% confidence level while the latter did not.  Our
+difference at the 95% confidence level while the latter did not. Our
 simulations for *Up-Suit-HighRun*, *Up-Suit-HighRun-NoSplit*, and
 *Up-Suit-AnyRun-NoSplit* were not statistically significantly different from
 those of Masten, although *Up-Suit-None* and *Up-Suit-None-NoSplit* were.
@@ -357,19 +368,6 @@ empty tableau piles cannot be filled by tableau moves and an at
 least 17% reduction in the win rate (33.6% vs at least 40.4%) when
 empty tableau piles can be filed by a highest-rank card or run starting
 with such a card.
-
-A limitation of our analysis is that high memory consumption resulted in
-about 0.5% and 2.0% of games not being completed for the
-*Up-Color-HighRun* and *Up-Color-AnyRun* variants, respectively. It may
-be possible with the software we wrote to analyze all *Up-Color-HighRun*
-games in a reasonable time, although this is probably not the case for
-*Up-Color-AnyRun* where the memory exhaustion is due to the large depth
-of the search tree. In the latter case a better approach is likely to more
-carefully analyze whether additional optimizations similar to Optimizations
-(8a)-(8d) are possible to reduce the search space at the end of the game.
-It might also be useful to sort the piles before saving the state in the
-losing states set (under the restriction that we only sort piles that
-cannot be covered by future deals).
 
 # References
 [1] Agnes (card game). Wikipedia.
