@@ -167,18 +167,18 @@ immediately play the nine of clubs to the foundation as it might be
 needed in the tableau to move the eight of spades.
 
 3. We track states that we have already determined to be not winnable in
-a set (which we call the 'losing states set'). For example, suppose the
+a set (which we call the 'losing-states set'). For example, suppose the
 initial state has two possible moves: M1) move a card from pile 1 to 2;
 M2) move a card from pile 4 to 5. Once we determine the sequence M1 → M2
 is not winnable, there is no need to check the sequence M2 → M1, as they
 both result in the same state. The user can specify when to disable the
-losing states set based on the number of cards left in the stock. Use of
+losing-states set based on the number of cards left in the stock. Use of
 this parameter might be necessary as the size of this set can exhaust the
 memory for rules that allow many move possibilities. The state stored is
 the number of cards left in the stock and the arrangements of cards in the
 tableau. No information is stored about how the state was reached.
 
-4. When use of the losing state set is disabled, we employ other
+4. When use of the losing-states set is disabled, we employ other
 optimizations to reduce the search space. We track for each pile the last
 move depth (i.e., the number of plays since the start of the game the pile
 was last involved in a move between tableau piles), the number of cards
@@ -192,8 +192,8 @@ where neither pile is dealt to and neither file had a card played to
 foundation; (c) playing the bottom card of the moved pile to the foundation
 after the tableau move if it could have been played at the time of the move
 (and there has been no subsequent move to the pile or deal onto the pile).
-These optimizations are only employed when the losing states set is
-disabled, as they use information not stored in the losing states set to
+These optimizations are only employed when the losing-states set is
+disabled, as they use information not stored in the losing-states set to
 determine whether a move can be played.
 
 5. To prevent infinite loops, we use a set that stores the game state
@@ -275,8 +275,8 @@ If a set of simulations consumed or was expected to consume too much memory,
 the simulation was first run setting a maximum number of states. If the
 simulation did not complete and the same simulation resulted in a win when
 disallowing the split of movable runs, the incomplete result was changed
-to a win. The other incomplete games were rerun with no maximum states
-threshold and were stopped when memory use became too high.
+to a win. The other incomplete games were rerun with no maximum-states
+threshold and were stopped when memory utilization became too high.
 
 . We calculated the win rates and the 95% confidence intervals (95% CI)
 using the score (Wilson) method for the following rules:
@@ -287,7 +287,7 @@ standard deviation (SD) were calculated for the best possible score and the
 mean (SD) and maximum number of states examined were also calculated.
 Counts of states examined includes when states are revisited as moves are
 undone, or when a state is reached that has previously been encounters (eg,
-a state in the losing states set).
+a state in the losing-states set).
 
 Lastly, we calculated separate p-values testing the equality of our
 estimate with those published by Masten [5] and Wolter \[4\] (the latter
@@ -299,31 +299,23 @@ A laptop running 32-bit Debian GNU/Linux 12 with 8 gigabytes of RAM was used
 for the simulations. Statistical analyses were conducted in R version 4.2.2.
 
 # Results
-High memory usage had been observed during testing for *Up-Color-HighRun*, so
-an initial maximum states threshold of 120 million states was used for this
-rule set. Seven simulations did not finish at this threshold, two of which
-were set to wins as the same game was won when the rules did not allow
-splitting movable runs. Of the remaining five, two simulations finished when
-the maximum states threshold was removed (games 5912 and 9901) and the other
-three were stopped due to high memory use.
+The results of the 10,000 simulations for each rule variant are shown in the table below.
 
-The results of the simulations are shown in the table below.
-
-| Rule Variant               | Completed Simulations, (n) | Wins, n (% [95% CI]) | P-value [a] | Mean (SD) States Examined (10^3) [b] | Maximum States Examined (10^6) [b] | Mean (SD) Best Possible Score | Mean (SD) States Examined (10^3) [c] | Maximum States Examined (10^6) [c] |
-| :------------------------- | :---------: | :--------------------------: | :-----: | :---------------: | :-----: | :----: | :----: | :----: |
-| *Down-Color-None*          |  10,000     | 99 (1.0% [0.8%, 1.2%])       | 0.40   | 35.8 (646.1)      | 33.6    | 9.7 (8.0)   | 393.0 (3016.0)    | 180.0   |
-| *Up-Color-None* [d]        |  10,000     | 113 (1.1% [0.9%, 1.4%])      | 0.03   | 38.7 (677.0)      | 33.6    | 10.0 (8.3)  | 444.3 (3720.2)    | 180.0   |
-| *Up-Color-None-NoSplit*    |  10,000     | 45 (0.4% [0.3%, 0.6%])       | <.0001 | 12.8 (207.4)      | 9.8     | 9.3 (6.9)   | 150.8 (1100.4)    | 77.0    |
-| *Up-Color-HighRun* [e]     |   9,997     | 4044 (40.5% [39.5%, 41.4%])  | <.0001 | 540.8 (5003.5)    | 134.3   | 26.0 (21.9) | NA                | NA      |
-| *Up-Color-HighRun-NoSplit* |  10,000     | 3362 (33.6% [32.7%, 34.6%])  | <.0001 | 141.6 (1454.9)    | 104.0   | 23.3 (21.0) | NA                | NA      |
-| *Up-Color-AnyRun*          |  10,000     | 7892 (78.9% [78.1%, 79.7%])  | <.0001 | 108.2 (1413.8)    | 91.8    | 42.3 (18.8) | NA                | NA      |
-| *Up-Color-AnyRun-NoSplit*  |  10,000     | 7723 (77.2% [76.4%, 78.0%])  | <.0001 | 17.4 (160.2)      | 9.8     | 41.6 (19.3) | NA                | NA      |
-| *Up-Suit-None*             |  10,000     | 42 (0.4% [0.3%, 0.6%])       | <.0001 | 10.7 (165.6)      | 8.0     | 8.4 (6.3)   | 187.6 (1243.0)    | 60.1    |
-| *Up-Suit-None-NoSplit*     |  10,000     | 40 (0.4% [0.3%, 0.5%])       | <.0001 | 5.2 (74.5)        | 4.0     | 8.3 (6.2)   | 87.6 (489.9)      | 25.3    |
-| *Up-Suit-HighRun*          |  10,000     | 1466 (14.7% [14.0%, 15.4%])  | 0.67   | 222.0 (1041.0)    | 34.5    | 14.7 (16.3) | NA                | NA      |
-| *Up-Suit-HighRun-NoSplit*  |  10,000     | 1411 (14.1% [13.4%, 14.8%])  | 0.30   | 101.8 (435.8)     | 17.6    | 14.5 (16.0) | NA                | NA      |
-| *Up-Suit-AnyRun*           |  10,000     | 6473 (64.7% [63.8%, 65.7%])  | 0.03   | 201.8 (1863.2)    | 127.0   | 35.9 (21.9) | NA                | NA      |
-| *Up-Suit-AnyRun-NoSplit*   |  10,000     | 6384 (63.8% [62.9%, 64.8%])  | 0.69   | 50.4 (290.2)      | 13.2    | 35.5 (22.0) | NA                | NA      |
+| Rule Variant               | Wins, n (% [95% CI]) | P-value [a] | Mean (SD) States Examined (10^3) [b] | Maximum States Examined (10^6) [b] | Mean (SD) Best Possible Score | Mean (SD) States Examined (10^3) [c] | Maximum States Examined (10^6) [c] |
+| :------------------------- | :--------------------------: | :-----: | :---------------: | :-----: | :----: | :----: | :----: |
+| *Down-Color-None*          | 99 (1.0% [0.8%, 1.2%])       | 0.40   | 35.8 (646.1)      | 33.6    | 9.7 (8.0)   | 393.0 (3016.0)    | 180.0   |
+| *Up-Color-None* [d]        | 113 (1.1% [0.9%, 1.4%])      | 0.03   | 38.7 (677.0)      | 33.6    | 10.0 (8.3)  | 444.3 (3720.2)    | 180.0   |
+| *Up-Color-None-NoSplit*    | 45 (0.4% [0.3%, 0.6%])       | <.0001 | 12.8 (207.4)      | 9.8     | 9.3 (6.9)   | 150.8 (1100.4)    | 77.0    |
+| *Up-Color-HighRun* [e]     | 4044 (40.5% [39.5%, 41.4%])  | <.0001 | 540.8 (5003.5)    | 134.3   | 26.0 (21.9) | NA                | NA      |
+| *Up-Color-HighRun-NoSplit* | 3362 (33.6% [32.7%, 34.6%])  | <.0001 | 141.6 (1454.9)    | 104.0   | 23.3 (21.0) | NA                | NA      |
+| *Up-Color-AnyRun*          | 7892 (78.9% [78.1%, 79.7%])  | <.0001 | 108.2 (1413.8)    | 91.8    | 42.3 (18.8) | NA                | NA      |
+| *Up-Color-AnyRun-NoSplit*  | 7723 (77.2% [76.4%, 78.0%])  | <.0001 | 17.4 (160.2)      | 9.8     | 41.6 (19.3) | NA                | NA      |
+| *Up-Suit-None*             | 42 (0.4% [0.3%, 0.6%])       | <.0001 | 10.7 (165.6)      | 8.0     | 8.4 (6.3)   | 187.6 (1243.0)    | 60.1    |
+| *Up-Suit-None-NoSplit*     | 40 (0.4% [0.3%, 0.5%])       | <.0001 | 5.2 (74.5)        | 4.0     | 8.3 (6.2)   | 87.6 (489.9)      | 25.3    |
+| *Up-Suit-HighRun*          | 1466 (14.7% [14.0%, 15.4%])  | 0.67   | 222.0 (1041.0)    | 34.5    | 14.7 (16.3) | NA                | NA      |
+| *Up-Suit-HighRun-NoSplit*  | 1411 (14.1% [13.4%, 14.8%])  | 0.30   | 101.8 (435.8)     | 17.6    | 14.5 (16.0) | NA                | NA      |
+| *Up-Suit-AnyRun*           | 6473 (64.7% [63.8%, 65.7%])  | 0.03   | 201.8 (1863.2)    | 127.0   | 35.9 (21.9) | NA                | NA      |
+| *Up-Suit-AnyRun-NoSplit*   | 6384 (63.8% [62.9%, 64.8%])  | 0.69   | 50.4 (290.2)      | 13.2    | 35.5 (22.0) | NA                | NA      |
 
 [a] P-value for comparison versus Masten's results.
 
@@ -333,19 +325,23 @@ The results of the simulations are shown in the table below.
 differs from the states examined in the estimation of win rates (ie, when no
 tableau moves to empty piles are allowed). Otherwise, 'NA' is presented.
 
-[d] One simulation did not complete when calculating best possible score with
-a maximum number of states of 180 million due to high memory usage. This was
-rerun disabling the losing states set when the number left in the stock was
+[d] One simulation did not complete when calculating best possible score
+with a maximum number of states of 180 million due to high memory
+utilization. This was
+rerun disabling the losing-states set when the number left in the stock was
 less than 2. The simulation successfully terminated at 4.7 billion states
 with the same maximum score found at 180 million states. When calculating the
 mean (SD) and maximum, the censored value of 180 million was used.
 
-[e] Some simulations terminated due to high memory use. The win rates, 95% CI,
-and P-values are the same after rounding when assuming first all incomplete
-games are losses and then assuming all incomplete games are wins.
-For incomplete games, the maximum number of states of 120 million was used.
-This includes two initially incomplete games where a win was inferred due
-to the game being won under *Up-Color-HighRun-NoSplit* rules.
+[e] Seven simulations did not finish at the original threshold of 120
+million states which was set due to high memory utilization observed in testing.
+Two simulations finished after removing this threshold with no other
+modifications to the input parameters. Of the remaining five, two had a win
+inferred due to a win being found under *Up-Color-HighRun-NoSplit* rules
+and three simulations completed when removing the maximum-states threshold
+and disabling the losing-states set when the stock was empty. For these five
+simulations, the censored value of 120 million states was used when
+calculating descriptive statistics on the number of states.
 
 # Discussion
 We found 1.1% of games were winnable under the *Up-Color-None* rules and

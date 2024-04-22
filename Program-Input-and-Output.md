@@ -1,4 +1,4 @@
-# Program Input 
+# Program Input
 ## Decks
 Decks must be created before running the program and be stored in files in a
 directory structure named `decks/oM/deckN.txt`, etc..., where N is a number
@@ -6,7 +6,7 @@ starting at 1 and `M = floor(N/1000)`. The deck file should contain 52 lines,
 where each line is a string `(rank, suit)` representing a card, where rank is
 in {0, 1, ..., 12}, suit is in {0, 1, 2, 3}, and two suits are considered to be
 the same color if the numbers are equal modulus 2. Decks can be created using
-the `export_deck` function of the `Agnes` object in the 
+the `export_deck` function of the `Agnes` object in the
 [quagnes](https://pypi.org/project/quagnes/) Python package written by the
 author of this repository. The first card in the deck is used as the base card.
 
@@ -16,8 +16,8 @@ executable takes the parameters listed in the table below, with `-n reps`
 as the only required parameter.
 
 |Parameter | Description |
-|:-------- | :---------  | 
-|`-n reps` | Execute the first `reps` simulations (but exclude the first `n_to_skip` specified by the `-k` parameter). | 
+|:-------- | :---------  |
+|`-n reps` | Execute the first `reps` simulations (but exclude the first `n_to_skip` specified by the `-k` parameter). |
 |`-k n_to_skip` | Skip the first `n_to_skip` simulations. For example, if `-n 5 -k 3` is specified, simulations are done for decks 4 and 5 only.|
 |`-e empty`| Rule for what can be moved to empty tableau piles. See following table for valid values.|
 |`-u` | Runs are moved by suit (default is by color). |
@@ -30,14 +30,14 @@ as the only required parameter.
 
 ### Rule for Moving to Empty Piles
 |Parameter | Description |
-|:-------- | :---------  | 
+|:-------- | :---------  |
 |`-e none` | Empty piles can only be filled when dealing from stock (default). |
 |`-e "any run"` | Empty piles can be filled by any movable card or movable run. |
 |`-e "high run"` | Empty piles can be filled by any movable highest-rank card or movable run starting with a highest-rank card. |
 |`-e "any 1"` | Empty piles can be filled by any movable single card, but not by a movable run of more than one card. |
 |`-e "high 1"` | Empty piles can be filled by a single movable highest-rank card, but not by a movable run of more than one card. |
 
-# Program Output 
+# Program Output
 ## Summary Output
 If the `-p` argument is not specified, results are printed to standard output,
 one line per simulation. The table below gives the output variables and
@@ -140,7 +140,7 @@ exposed pile (value = 1) or not (value = 0).
 
 `Last move info:[10-2-T-T, 11-2-F-T, 0-0-F-T, 11-2-T-T, 10-2-F-T, 0-0-F-T, 9-1-F-T]`
 
-For each of the seven tableau piles, gives: 
+For each of the seven tableau piles, gives:
 
 1. the depth of the search when the last tableau move was performed (set to 0
 if the pile was dealt to or had a card moved to the foundation after the
@@ -162,7 +162,12 @@ in the tableau indicate the game is unwinnable.)
 - `New state is a loop, so setting valid_moves to empty`
 - `Already checked the new state, so setting valid_moves to empty`
 
-## Standard Error 
+## Standard Error
 Every 5 million states, a line is printed to standard error with the number
 of states examined, the depth of the search tree, and the number of moves
-remaining after each of the first 100 moves of the game.
+remaining after each of the first 100 moves of the game. If the `-z` parameter
+was specified to maximize the score, the calculated maximum possible score
+(i.e., the theoretical maximum possible score described for
+[Optimization (1b)](Rules,-Methodology,-and-Analysis-of-Win-Rates#methodology))
+is also printed after the number of states examined.
+
