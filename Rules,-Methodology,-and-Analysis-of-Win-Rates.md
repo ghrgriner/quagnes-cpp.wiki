@@ -11,7 +11,8 @@ package solves the game automatically.
 
 Users can simulate random games and calculate win rates under various
 permutations of rules, including moving sequences (runs) by same-suit or
-same-color, allowing or not allowing same-suit runs to be split in the middle of the
+same-color, allowing or not allowing same-suit runs to be split in the
+middle of the
 run for a move, dealing all tableau cards face-up at the start or
 dealing only the final tableau card face-up, and whether and how empty
 columns can be filled in between deals (never, a single card of any rank, a
@@ -33,9 +34,10 @@ Wolter's solver and reported 900/100,000 (0.9%) games were winnable when
 empty columns could not be filled by any card, although it is unclear
 whether same-suit runs could be split during a move [5]. In this
 analysis, we conduct our own simulations to estimate win rates, assess
-agreement with Wolter and Masten and add win rates for other
-rule variants. As in the prior analyses, the win rates calculated here are
-under perfect play (i.e., the solver is allowed to undo losing moves).
+agreement with Wolter and Masten, add win rates for other rule variants,
+and estimate the average best attainable score. As in the prior analyses,
+the win rates and scores calculated here are under perfect play (i.e., the
+solver is allowed to undo losing moves).
 
 # Rules
 There is considerable heterogeneity in the rules that have been proposed
@@ -47,7 +49,9 @@ same-suit runs. The parameter settings used for the different rule variants
 can be found in [Program Input and Output](Program-Input-and-Output#input-parameters).
 
 Because our interest in the problem arose from playing the game in the GNOME
-AisleRiot package, the default parameters correspond to this variant.
+AisleRiot package, the default parameters correspond to this variant. For
+all variants, we consider the score of a game to be the number of cards
+put to the foundation.
 
 ## Dalton (1909)
 The first description is of the game is attributed to Dalton in 1909 [1-2].
@@ -127,24 +131,32 @@ option and denote these by adding *-NoSplit* to the end of of the rule name.
 
 # Methodology
 ## Optimizations
-The following optimizations were used to improve
-(or attempt to improve) the run-time over a naive depth-first search
-of all possible moves:
+The following optimizations were used to improve (or attempt to improve) the
+run-time over a naive depth-first search of all possible moves:
 
-1. When moving to an empty pile is not allowed, if the highest rank card
+1. (a) When moving to an empty pile is not allowed, if the highest rank card
 (e.g., a king if the base card is an ace) is placed in a tableau pile below
 a lower card of the same suit, the lower card can never be moved from the
 pile. This is detected as soon as the king is placed. Therefore, some games
 can be determined to be not winnable by examining only the starting layout.
 Note while this optimization improves run time, it is not possible to
-determine the maximum possible score if a branch is terminated for this
+determine the maximum score if a simulation is terminated for this
 reason. This concept can be extended by noting that if the king of clubs
 blocks the queen of hearts and the king of hearts blocks the queen of clubs,
 the game is also unwinnable. In general, we define after each deal a
 four-vertex graph (one vertex for each suit), where an edge denotes which
-suits are blocked by the suit corresponding to the vertex. The state is not
-winnable if a cycle exists in the graph. This only needs to be checked after
-a deal. Users can disable this optimization with an input parameter.
+suits are blocked by the king with suit corresponding to the vertex. The
+state is not winnable if a cycle exists in the graph. This only needs to be
+checked after a deal. Users can disable this optimization with an input
+parameter so that the maximum score can be determined. (b) When Optimization
+(1a) is disabled, the maximum possible score based on the tableau layout is
+calculated after each deal by finding the lowest card of each suit not
+blocked by a king in any cycle in the previously described graph and
+assuming all lower cards in the suit can be put to the foundation. When the
+maximum score found via simulation is equal to the maximum possible score
+calculated from the tableau, no forward moves are allowed and moves are
+undone until the calculated maximum possible score increases or the initial
+state is reached and the simulation ends.
 
 2. A card is immediately placed on a foundation if its rank is no more than
 the rank of the top foundation card of the same color suit plus two. For
@@ -202,7 +214,8 @@ left in the stock. When a move is performed or undone, the state object is
 updated in place based on the move information. Initial testing found this
 implementation to be about 5–7 times faster than using a stack of state
 objects, although this hasn't been retested after the addition of other
-optimizations.
+optimizations. In addition, a stack is used (one item for each deal) to
+hold the calculated maximum possible score described in Optimization (1b).
 
 7. If there are multiple empty columns in the tableau that cannot be
 covered by a future deal, then it doesn't matter which column is played
@@ -251,9 +264,9 @@ movable runs is not allowed is also winnable when splitting movable runs is
 allowed, when other parameter values are fixed.
 
 ## Statistical Analysis
-Ten thousand decks were simulated using this program version 1.1.0. We
-calculated the win rates and the 95% confidence intervals (95% CI)
-using the score (Wilson) method for the following rules:
+Ten thousand simulations where solved using this program version 1.1.0
+for analysis of win rates and version 1.2.0 to estimate the best possible
+score for the following rules:
 *Down-Color-None*, and the twelve rule variants for *Up-Color* and
 *Up-Suit* that use an empty pile rule of *None*, *HighRun*, and *AnyRun*
 with and without the *NoSplit* option.
@@ -265,9 +278,16 @@ disallowing the split of movable runs, the incomplete result was changed
 to a win. The other incomplete games were rerun with no maximum states
 threshold and were stopped when memory use became too high.
 
-For each set of rules, the mean (standard deviation) and maximum number
-of states examined were also reported. This statistic counts repeated
-states each time they are created.
+. We calculated the win rates and the 95% confidence intervals (95% CI)
+using the score (Wilson) method for the following rules:
+
+For each set of rules, the win rates and the 95% confidence intervals
+(95% CI) were estimated using the score (Wilson) method. The mean and
+standard deviation (SD) were calculated for the best possible score and the
+mean (SD) and maximum number of states examined were also calculated.
+Counts of states examined includes when states are revisited as moves are
+undone, or when a state is reached that has previously been encounters (eg,
+a state in the losing states set).
 
 Lastly, we calculated separate p-values testing the equality of our
 estimate with those published by Masten [5] and Wolter \[4\] (the latter
@@ -289,25 +309,38 @@ three were stopped due to high memory use.
 
 The results of the simulations are shown in the table below.
 
-| Rule Variant               | Completed Simulations, (n) | Wins, n (% [95% CI]) | P-value [a] | Mean (SD) States Examined (10^3) | Maximum States Examined (10^6) |
-| :------------------------- | :---------: | :-------------------------: | :-----: | :---------------: | :-----: |
-| *Down-Color-None*          |  10,000     | 99 (1.0% [0.8%, 1.2%])       | 0.40   | 35.8 (646.1)      | 33.6    |
-| *Up-Color-None*            |  10,000     | 113 (1.1% [0.9%, 1.4%])      | 0.03   | 38.7 (677.0)      | 33.6    |
-| *Up-Color-None-NoSplit*    |  10,000     | 45 (0.4% [0.3%, 0.6%])       | <.0001 | 12.8 (207.4)      | 9.8     |
-| *Up-Color-HighRun* [b]     |   9,997     | 4044 (40.5% [39.5%, 41.4%])  | <.0001 | 540.8 (5003.5)    | 134.3   |
-| *Up-Color-HighRun-NoSplit* |  10,000     | 3362 (33.6% [32.7%, 34.6%])  | <.0001 | 141.6 (1454.9)    | 104.0   |
-| *Up-Color-AnyRun*          |  10,000     | 7892 (78.9% [78.1%, 79.7%])  | <.0001 | 108.2 (1413.8)    | 91.8    |
-| *Up-Color-AnyRun-NoSplit*  |  10,000     | 7723 (77.2% [76.4%, 78.0%])  | <.0001 | 17.4 (160.2)      | 9.8     |
-| *Up-Suit-None*             |  10,000     | 42 (0.4% [0.3%, 0.6%])       | <.0001 | 10.7 (165.6)      | 8.0     |
-| *Up-Suit-None-NoSplit*     |  10,000     | 40 (0.4% [0.3%, 0.5%])       | <.0001 | 5.2 (74.5)        | 4.0     |
-| *Up-Suit-HighRun*          |  10,000     | 1466 (14.7% [14.0%, 15.4%])  | 0.67   | 222.0 (1041.0)    | 34.5    |
-| *Up-Suit-HighRun-NoSplit*  |  10,000     | 1411 (14.1% [13.4%, 14.8%])  | 0.30   | 101.8 (435.8)     | 17.6    |
-| *Up-Suit-AnyRun*           |  10,000     | 6473 (64.7% [63.8%, 65.7%])  | <.0001 | 201.8 (1863.2)    | 127.0   |
-| *Up-Suit-AnyRun-NoSplit*   |  10,000     | 6384 (63.8% [62.9%, 64.8%])  | 0.69   | 50.4 (290.2)      | 13.2    |
+| Rule Variant               | Completed Simulations, (n) | Wins, n (% [95% CI]) | P-value [a] | Mean (SD) States Examined (10^3) [b] | Maximum States Examined (10^6) [b] | Mean (SD) Best Possible Score | Mean (SD) States Examined (10^3) [c] | Maximum States Examined (10^6) [c] |
+| :------------------------- | :---------: | :--------------------------: | :-----: | :---------------: | :-----: | :----: | :----: | :----: |
+| *Down-Color-None*          |  10,000     | 99 (1.0% [0.8%, 1.2%])       | 0.40   | 35.8 (646.1)      | 33.6    | 9.7 (8.0)   | 393.0 (3016.0)    | 180.0   |
+| *Up-Color-None* [d]        |  10,000     | 113 (1.1% [0.9%, 1.4%])      | 0.03   | 38.7 (677.0)      | 33.6    | 10.0 (8.3)  | 444.3 (3720.2)    | 180.0   |
+| *Up-Color-None-NoSplit*    |  10,000     | 45 (0.4% [0.3%, 0.6%])       | <.0001 | 12.8 (207.4)      | 9.8     | 9.3 (6.9)   | 150.8 (1100.4)    | 77.0    |
+| *Up-Color-HighRun* [e]     |   9,997     | 4044 (40.5% [39.5%, 41.4%])  | <.0001 | 540.8 (5003.5)    | 134.3   | 26.0 (21.9) | NA                | NA      |
+| *Up-Color-HighRun-NoSplit* |  10,000     | 3362 (33.6% [32.7%, 34.6%])  | <.0001 | 141.6 (1454.9)    | 104.0   | 23.3 (21.0) | NA                | NA      |
+| *Up-Color-AnyRun*          |  10,000     | 7892 (78.9% [78.1%, 79.7%])  | <.0001 | 108.2 (1413.8)    | 91.8    | 42.3 (18.8) | NA                | NA      |
+| *Up-Color-AnyRun-NoSplit*  |  10,000     | 7723 (77.2% [76.4%, 78.0%])  | <.0001 | 17.4 (160.2)      | 9.8     | 41.6 (19.3) | NA                | NA      |
+| *Up-Suit-None*             |  10,000     | 42 (0.4% [0.3%, 0.6%])       | <.0001 | 10.7 (165.6)      | 8.0     | 8.4 (6.3)   | 187.6 (1243.0)    | 60.1    |
+| *Up-Suit-None-NoSplit*     |  10,000     | 40 (0.4% [0.3%, 0.5%])       | <.0001 | 5.2 (74.5)        | 4.0     | 8.3 (6.2)   | 87.6 (489.9)      | 25.3    |
+| *Up-Suit-HighRun*          |  10,000     | 1466 (14.7% [14.0%, 15.4%])  | 0.67   | 222.0 (1041.0)    | 34.5    | 14.7 (16.3) | NA                | NA      |
+| *Up-Suit-HighRun-NoSplit*  |  10,000     | 1411 (14.1% [13.4%, 14.8%])  | 0.30   | 101.8 (435.8)     | 17.6    | 14.5 (16.0) | NA                | NA      |
+| *Up-Suit-AnyRun*           |  10,000     | 6473 (64.7% [63.8%, 65.7%])  | 0.03   | 201.8 (1863.2)    | 127.0   | 35.9 (21.9) | NA                | NA      |
+| *Up-Suit-AnyRun-NoSplit*   |  10,000     | 6384 (63.8% [62.9%, 64.8%])  | 0.69   | 50.4 (290.2)      | 13.2    | 35.5 (22.0) | NA                | NA      |
 
-[a] P-value for comparison vs Masten results.
+[a] P-value for comparison versus Masten's results.
 
-[b] Some simulations terminated due to high memory use. The win rates, 95% CI,
+[b] States examined when estimating win rates.
+
+[c] States examined when estimating best possible score when this number
+differs from the states examined in the estimation of win rates (ie, when no
+tableau moves to empty piles are allowed). Otherwise, 'NA' is presented.
+
+[d] One simulation did not complete when calculating best possible score with
+a maximum number of states of 180 million due to high memory usage. This was
+rerun disabling the losing states set when the number left in the stock was
+less than 2. The simulation successfully terminated at 4.7 billion states
+with the same maximum score found at 180 million states. When calculating the
+mean (SD) and maximum, the censored value of 180 million was used.
+
+[e] Some simulations terminated due to high memory use. The win rates, 95% CI,
 and P-values are the same after rounding when assuming first all incomplete
 games are losses and then assuming all incomplete games are wins.
 For incomplete games, the maximum number of states of 120 million was used.
