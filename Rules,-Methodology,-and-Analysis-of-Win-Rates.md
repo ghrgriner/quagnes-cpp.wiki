@@ -264,9 +264,8 @@ movable runs is not allowed is also winnable when splitting movable runs is
 allowed, when other parameter values are fixed.
 
 ## Statistical Analysis
-Ten thousand simulations where solved using this program version 1.1.0
-for analysis of win rates and version 1.2.0 to estimate the best possible
-score for the following rules:
+Ten thousand simulations where solved using this program version 1.3.0
+for rule variant
 *Down-Color-None*, and the twelve rule variants for *Up-Color* and
 *Up-Suit* that use an empty pile rule of *None*, *HighRun*, and *AnyRun*
 with and without the *NoSplit* option.
@@ -303,7 +302,7 @@ The results of the 10,000 simulations for each rule variant are shown in the tab
 
 | Rule Variant               | Wins, n (% [95% CI]) | P-value [a] | Mean (SD) States Examined (10^3) [b] | Maximum States Examined (10^6) [b] | Mean (SD) Best Possible Score | Mean (SD) States Examined (10^3) [c] | Maximum States Examined (10^6) [c] |
 | :------------------------- | :--------------------------: | :-----: | :---------------: | :-----: | :----: | :----: | :----: |
-| *Down-Color-None*          | 99 (1.0% [0.8%, 1.2%])       | 0.40   | 35.8 (646.1)      | 33.6    | 9.7 (8.0)   | 393.0 (3016.0)    | 180.0   |
+| *Down-Color-None*          | 99 (1.0% [0.8%, 1.2%])       | 0.40   | 35.7 (645.7)      | 33.6    | 9.7 (8.0)   | 392.3 (3013.0)    | 180.0   |
 | *Up-Color-None* [d]        | 113 (1.1% [0.9%, 1.4%])      | 0.03   | 38.7 (677.0)      | 33.6    | 10.0 (8.3)  | 444.3 (3720.2)    | 180.0   |
 | *Up-Color-None-NoSplit*    | 45 (0.4% [0.3%, 0.6%])       | <.0001 | 12.8 (207.4)      | 9.8     | 9.3 (6.9)   | 150.8 (1100.4)    | 77.0    |
 | *Up-Color-HighRun* [e]     | 4044 (40.5% [39.5%, 41.4%])  | <.0001 | 540.8 (5003.5)    | 134.3   | 26.0 (21.9) | NA                | NA      |
