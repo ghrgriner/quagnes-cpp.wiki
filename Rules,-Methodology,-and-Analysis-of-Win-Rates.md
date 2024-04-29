@@ -277,9 +277,6 @@ disallowing the split of movable runs, the incomplete result was changed
 to a win. The other incomplete games were rerun with no maximum-states
 threshold and were stopped when memory utilization became too high.
 
-. We calculated the win rates and the 95% confidence intervals (95% CI)
-using the score (Wilson) method for the following rules:
-
 For each set of rules, the win rates and the 95% confidence intervals
 (95% CI) were estimated using the score (Wilson) method. The mean and
 standard deviation (SD) were calculated for the best possible score and the
