@@ -291,7 +291,7 @@ only when the rule for empty piles was *None*). A Chi-square test or Fisher
 exact test was used, as appropriate.
 
 All simulations were run using this C++ implementation of this program.
-A laptop running 32-bit Debian GNU/Linux 12 with 8 gigabytes of RAM was used
+A laptop running 64-bit Debian GNU/Linux 12 with 8 gigabytes of RAM was used
 for the simulations. Statistical analyses were conducted in R version 4.2.2.
 
 # Results
