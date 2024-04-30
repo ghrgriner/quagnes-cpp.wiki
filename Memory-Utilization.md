@@ -126,14 +126,14 @@ To investigate the expected impact of Huffman compression on memory
 utilization, we generated Huffman codes based on the frequency of
 symbols, averaged across decks from (1) the first 1000 *Up-Color-HighRun* decks,
 (2) deck #639 alone, (3) the top 1% of decks in terms of the number of
-states examined. In all three cases, a maximum of 50 million states were used
+states examined. In all three cases, a maximum of 120 million states were used
 per deck. We additionally required for simplicity and smoothing that the
 frequency input into the Huffman coding procedure was the same (i.e., the
 mean) for all cards of the same rank.
 
 Preliminary results suggest that the length of string (excluding the bits
 used to store the number of cards left in the stock) stored for the first
-50 million states of deck #639 under *Up-Color-HighRun* require 39 bytes
+120 million states of deck #639 under *Up-Color-HighRun* require 39 bytes
 uncompressed and could be reduced by 52% to an average
 of 19 bytes using Huffman coding with a symbol table constructed using
 the frequencies from the same deck. The reduction would be 43% if each symbol
