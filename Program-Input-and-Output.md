@@ -26,6 +26,7 @@ as the only required parameter.
 | `-p` | Print detailed information about each state as moves are performed and undone. |
 | `-f` | Deal all cards face-up in the tableau instead of only the last card in each column. |
 | `-z` | Maximize score. Disable optimization that inspects the layout of highest-ranked cards in the tableau to determine if game is unwinnable. |
+| `-y` | Print counts useful for memory benchmarking and Huffman compression. See [Summary Output](#summary-output) below. |
 | `-m n_states` | Stop processing game after `n_states` states, where 0 (default) indicates do not stop until the game is solved. |
 
 ### Rule for Moving to Empty Piles
@@ -54,6 +55,16 @@ descriptions.
 | `max_score` | Maximum score found during play. (If moving to empty piles is not allowed, this will not be the true maximum, unless `-z` was specified to disable the optimization that tries to detect unwinnable games from the location of the highest-rank cards in the tableau.) |
 | `max_depth` | Maximum depth of the search tree of moves. |
 | `current_depth` | Depth of the search tree when the game was terminated. This value is always 0 for losing games. |
+
+If the `-y` argument is specified, the following additional variables are printed.
+
+| Output Variable | Description |
+| :------------   | :---------  |
+| `cum_length`    | Cumulative sum of all strings stored in the losing-states set. |
+| `csc0_0` - `csc0_63` | Present counts for the number of time a card or end-of-pile marker would be needed in the string for the losing-states set if Huffman compression were used [a]. Suffixes 0-12, 16-28, 32-44, and 48-60 represent cards ranked 0-12 in suits 0-3, respectively. Suffixes 13 and 14 represent end-of-pile markers for exposed and face-down piles in each tableau column. Other variables are currently 0 and reserved for future use. These counts are generated for benchmarking and testing but are expected to lead to less compression than the counts in the `csc1_` variables. |
+| `csc1_0` - `csc1_63` | Like `csc0_n` variables, except if a card is in-sequence under the same suit, `csc_29` is incremented, instead of the counter for the card's value, and if a card is in-sequence under the same color (but not suit), `csc_30` is incremented instead of the counter for the card's value. This is the primary compression scheme of interest. |
+
+[a] Cards are each stored as one byte in the losing-states set and will generate one symbol for the Huffman coding. However, pile markers need to be handled differently in the current implementation of the losing-states set and Huffman coding. Currently, in the losing-states set we have two unused bits after storing the card value, so these are used to mark the first card in a pile. It is only when a pile is empty and could be followed by other non-empty piles that an additional symbol is written. For Huffman coding, we have no unused bits and so always write an end-of-pile marker unless the pile is empty and cannot be followed by other non-empty piles. Note that although we argue [elsewhere](Memory-Utilization#discussion) that we need not write the end-of-pile marker for the face-down cards in the first tableau column (since they never exist) nor the last end-of-pile marker when all cards and other pile markers are in the tableau, we do count these pile markers in `csc_14` here. Likewise, we note [elsewhere](Memory-Utilization#discussion) that depending on the data structure used, it may be necessary to write a final end-of-tableau marker in some circumstances, but we do not count such markers here.
 
 ## Detailed Output
 If the `-p` argument is specified, each state is printed as moves are performed
