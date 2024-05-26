@@ -290,28 +290,36 @@ estimate with those published by Masten [5] and Wolter \[4\] (the latter
 only when the rule for empty piles was *None*). A Chi-square test or Fisher
 exact test was used, as appropriate.
 
+Decks were randomized using the `-r` and `-b` parameters of the application
+to pass a single randomly chosen unsigned 32-bit integer of 3623748248 to
+a Mersenne Twister random number generator and then to discard the first
+700,000 values.
+
 All simulations were run using this C++ implementation of this program.
 A laptop running 64-bit Debian GNU/Linux 12 with 8 gigabytes of RAM was used
-for the simulations. Statistical analyses were conducted in R version 4.2.2.
+for the simulations. Simulations that did not complete due to high memory
+utilization were rerun as Docker containers on the Microsoft Azure
+cloud computing platform with 16 gigabytes of RAM.
+Statistical analyses were conducted in R version 4.2.2.
 
 # Results
 The results of the 10,000 simulations for each rule variant are shown in the table below.
 
 | Rule Variant               | Wins, n (% [95% CI]) | P-value [a] | Mean (SD) States Examined (10^3) [b] | Maximum States Examined (10^6) [b] | Mean (SD) Best Possible Score | Mean (SD) States Examined (10^3) [c] | Maximum States Examined (10^6) [c] |
-| :------------------------- | :--------------------------: | :-----: | :---------------: | :-----: | :----: | :----: | :----: |
-| *Down-Color-None*          | 99 (1.0% [0.8%, 1.2%])       | 0.40   | 35.7 (645.7)      | 33.6    | 9.7 (8.0)   | 392.3 (3013.0)    | 180.0   |
-| *Up-Color-None* [d]        | 113 (1.1% [0.9%, 1.4%])      | 0.03   | 38.7 (677.0)      | 33.6    | 10.0 (8.3)  | 444.3 (3720.2)    | 180.0   |
-| *Up-Color-None-NoSplit*    | 45 (0.4% [0.3%, 0.6%])       | <.0001 | 12.8 (207.4)      | 9.8     | 9.3 (6.9)   | 150.8 (1100.4)    | 77.0    |
-| *Up-Color-HighRun* [e]     | 4044 (40.5% [39.5%, 41.4%])  | <.0001 | 540.8 (5003.5)    | 134.3   | 26.0 (21.9) | NA                | NA      |
-| *Up-Color-HighRun-NoSplit* | 3362 (33.6% [32.7%, 34.6%])  | <.0001 | 141.6 (1454.9)    | 104.0   | 23.3 (21.0) | NA                | NA      |
-| *Up-Color-AnyRun*          | 7892 (78.9% [78.1%, 79.7%])  | <.0001 | 108.2 (1413.8)    | 91.8    | 42.3 (18.8) | NA                | NA      |
-| *Up-Color-AnyRun-NoSplit*  | 7723 (77.2% [76.4%, 78.0%])  | <.0001 | 17.4 (160.2)      | 9.8     | 41.6 (19.3) | NA                | NA      |
-| *Up-Suit-None*             | 42 (0.4% [0.3%, 0.6%])       | <.0001 | 10.7 (165.6)      | 8.0     | 8.4 (6.3)   | 187.6 (1243.0)    | 60.1    |
-| *Up-Suit-None-NoSplit*     | 40 (0.4% [0.3%, 0.5%])       | <.0001 | 5.2 (74.5)        | 4.0     | 8.3 (6.2)   | 87.6 (489.9)      | 25.3    |
-| *Up-Suit-HighRun*          | 1466 (14.7% [14.0%, 15.4%])  | 0.67   | 222.0 (1041.0)    | 34.5    | 14.7 (16.3) | NA                | NA      |
-| *Up-Suit-HighRun-NoSplit*  | 1411 (14.1% [13.4%, 14.8%])  | 0.30   | 101.8 (435.8)     | 17.6    | 14.5 (16.0) | NA                | NA      |
-| *Up-Suit-AnyRun*           | 6473 (64.7% [63.8%, 65.7%])  | 0.03   | 201.8 (1863.2)    | 127.0   | 35.9 (21.9) | NA                | NA      |
-| *Up-Suit-AnyRun-NoSplit*   | 6384 (63.8% [62.9%, 64.8%])  | 0.69   | 50.4 (290.2)      | 13.2    | 35.5 (22.0) | NA                | NA      |
+| :------------------------- | :-------------------------: | :-----: | :---------------: | :-----: | :----: | :----: | :----: |
+| *Down-Color-None*          | 100 (1.0% [0.8%, 1.2%])      | 0.34   | 34.1 (778.1)      | 49.6    | 9.7 (8.0)   | 380.4 (3216.1)    | 227.4   |
+| *Up-Color-None*            | 111 (1.1% [0.9%, 1.3%])      | 0.04   | 34.9 (780.5)      | 49.6    | 10.1 (8.3)  | 401.5 (3278.8)    | 154.3   |
+| *Up-Color-None-NoSplit*    | 45 (0.4% [0.3%, 0.6%])       | <.0001 | 10.0 (111.6)      | 5.0     | 9.3 (6.8)   | 137.4 (936.4)     | 65.7    |
+| *Up-Color-HighRun*         | 4087 (40.9% [39.9%, 41.8%])  | <.0001 | 606.9 (7880.1)    | 442.9   | 26.2 (21.9) | NA                | NA      |
+| *Up-Color-HighRun-NoSplit* | 3395 (34.0% [33.0%, 34.9%])  | <.0001 | 139.1 (1450.4)    | 83.0    | 23.4 (21.1) | NA                | NA      |
+| *Up-Color-AnyRun*          | 7890 (78.9% [78.1%, 79.7%])  | <.0001 | 141.7 (2250.3)    | 137.8   | 42.3 (18.9) | NA                | NA      |
+| *Up-Color-AnyRun-NoSplit*  | 7707 (77.1% [76.2%, 77.9%])  | <.0001 | 17.8 (192.1)      | 13.0    | 41.5 (19.4) | NA                | NA      |
+| *Up-Suit-None*             | 45 (0.4% [0.3%, 0.6%])       | <.0001 | 10.8 (125.0)      | 6.0     | 8.4 (6.3)   | 190.5 (2570.9)    | 242.8   |
+| *Up-Suit-None-NoSplit*     | 43 (0.4% [0.3%, 0.6%])       | <.0001 | 5.2 (61.0)        | 3.6     | 8.4 (6.2)   | 93.6 (1102.2)     | 103.5   |
+| *Up-Suit-HighRun*          | 1442 (14.4% [13.7%, 15.1%])  | 0.84   | 264.8 (4775.4)    | 461.9   | 14.7 (16.2) | NA                | NA      |
+| *Up-Suit-HighRun-NoSplit*  | 1379 (13.8% [13.1%, 14.5%])  | 0.06   | 123.0 (1891.0)    | 180.4   | 14.4 (15.9) | NA                | NA      |
+| *Up-Suit-AnyRun*           | 6472 (64.7% [63.8%, 65.7%])  | 0.03   | 178.4 (1547.9)    | 112.6   | 35.9 (21.9) | NA                | NA      |
+| *Up-Suit-AnyRun-NoSplit*   | 6384 (63.8% [62.9%, 64.8%])  | 0.69   | 43.2 (189.2)      | 7.2     | 35.5 (22.0) | NA                | NA      |
 
 [a] P-value for comparison versus Masten's results.
 
@@ -320,24 +328,6 @@ The results of the 10,000 simulations for each rule variant are shown in the tab
 [c] States examined when estimating best possible score when this number
 differs from the states examined in the estimation of win rates (ie, when no
 tableau moves to empty piles are allowed). Otherwise, 'NA' is presented.
-
-[d] One simulation did not complete when calculating best possible score
-with a maximum number of states of 180 million due to high memory
-utilization. This was
-rerun disabling the losing-states set when the number left in the stock was
-less than 2. The simulation successfully terminated at 4.7 billion states
-with the same maximum score found at 180 million states. When calculating the
-mean (SD) and maximum, the censored value of 180 million was used.
-
-[e] Seven simulations did not finish at the original threshold of 120
-million states which was set due to high memory utilization observed in testing.
-Two simulations finished after removing this threshold with no other
-modifications to the input parameters. Of the remaining five, two had a win
-inferred due to a win being found under *Up-Color-HighRun-NoSplit* rules
-and three simulations completed when removing the maximum-states threshold
-and disabling the losing-states set when the stock was empty. For these five
-simulations, the censored value of 120 million states was used when
-calculating descriptive statistics on the number of states.
 
 # Discussion
 We found 1.1% of games were winnable under the *Up-Color-None* rules and
@@ -371,10 +361,9 @@ his reported win rates and include them here. He reports the previously
 mentioned win rate (95% CI) of 0.9% (0.8%, 1.0%) when empty columns cannot
 be filled with moves from the tableau, 63.6% (63.3%, 63.9%) when the empty
 column can be filled by any movable run or single card (or perhaps
-disallowing runs — Masten is not explicit, but our results match filling
-with a run or single card), and 14.5% (14.3%, 14.7%) when empty columns can
-be filled only by a run starting with the highest rank card or single
-highest-rank card (or again, perhaps disallowing runs).
+disallowing runs — Masten is not explicit, and 14.5% (14.3%, 14.7%) when
+empty columns can be filled only by a run starting with the highest rank
+card or single highest-rank card (or again, perhaps disallowing runs).
 
 All of our results were larger than the 45/1,000,000 reported by Wolter
 at significance level P<.0001. Given the large difference between our
@@ -389,9 +378,9 @@ restriction on splitting movable runs has not previously been reported.
 This restriction has minimal impact when runs are moved by suit but
 a substantial impact in some variants when runs are moved by color, giving
 a 60% reduction in the win rate (0.4% vs 1.1%) for Parlett's variant where
-empty tableau piles cannot be filled by tableau moves and an at
-least 17% reduction in the win rate (33.6% vs at least 40.4%) when
-empty tableau piles can be filed by a highest-rank card or run starting
+empty tableau piles cannot be filled by tableau moves and
+a 17% reduction in the win rate (34.0% vs 40.9%) when
+empty tableau piles can be filled by a highest-rank card or run starting
 with such a card.
 
 # References
